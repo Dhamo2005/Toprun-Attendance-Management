@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Attendance Grid · December 2026</title>
+<meta name="claude:search" content="Accessible Excel-style monthly attendance grid for a factory. Separate Staff and contract labour (CL) pages with monthly rows by day with shift codes A, B, C, G and leave. Keyboard navigation, copy and paste, fill down, undo, live totals, screen reader support, adjustable density and text size. Prototype of an attendance management system.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#14181f;--mut:#4b5563;--line:#cbd2db;--head:#eef1f5;--cur:#1d4ed8;--sel:rgba(29,78,216,.16);--hatch:repeating-linear-gradient(135deg,rgba(0,0,0,.09) 0 4px,transparent 4px 8px);--ok:#166534;--err:#b91c1c;
+--A-b:#dbeafe;--A-f:#1e3a8a;--B-b:#fef3c7;--B-f:#78350f;--C-b:#f3e8ff;--C-f:#581c87;--G-b:#dcfce7;--G-f:#14532d;--X-b:#ccfbf1;--X-f:#134e4a;--L-b:#fee2e2;--L-f:#7f1d1d;--O-b:#e5e7eb;--O-f:#374151;
+--rh:38px;--fs:14px;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1217;--card:#171b22;--fg:#eef1f5;--mut:#aab2bf;--line:#2f3744;--head:#1e242d;--cur:#7ab0ff;--sel:rgba(122,176,255,.24);--hatch:repeating-linear-gradient(135deg,rgba(255,255,255,.1) 0 4px,transparent 4px 8px);--ok:#86efac;--err:#fca5a5;
+--A-b:#1e3a8a;--A-f:#dbeafe;--B-b:#78350f;--B-f:#fef3c7;--C-b:#581c87;--C-f:#f3e8ff;--G-b:#14532d;--G-f:#dcfce7;--X-b:#134e4a;--X-f:#ccfbf1;--L-b:#7f1d1d;--L-f:#fee2e2;--O-b:#374151;--O-f:#e5e7eb}}
+:root[data-theme="dark"]{--bg:#0f1217;--card:#171b22;--fg:#eef1f5;--mut:#aab2bf;--line:#2f3744;--head:#1e242d;--cur:#7ab0ff;--sel:rgba(122,176,255,.24);--hatch:repeating-linear-gradient(135deg,rgba(255,255,255,.1) 0 4px,transparent 4px 8px);--ok:#86efac;--err:#fca5a5;
+--A-b:#1e3a8a;--A-f:#dbeafe;--B-b:#78350f;--B-f:#fef3c7;--C-b:#581c87;--C-f:#f3e8ff;--G-b:#14532d;--G-f:#dcfce7;--X-b:#134e4a;--X-f:#ccfbf1;--L-b:#7f1d1d;--L-f:#fee2e2;--O-b:#374151;--O-f:#e5e7eb}
+body.compact{--rh:28px}body.large{--fs:17px}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:var(--fs)/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:flex;flex-direction:column;gap:10px;padding:12px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--cur);color:#fff;padding:8px 12px;border-radius:6px;z-index:20}
+.skip:focus{left:8px}
+:focus-visible{outline:3px solid var(--cur);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+h1{font-size:1.25em;margin:0}
+h1 small{display:block;font-size:.7em;font-weight:400;color:var(--mut)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto}
+button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:0 14px;min-height:40px;cursor:pointer}
+button:hover{border-color:var(--cur)}
+button[aria-pressed="true"]{background:var(--head);border-color:var(--cur);box-shadow:inset 0 -4px 0 var(--cur)}
+#saved{min-width:80px;color:var(--ok);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px 10px;margin:0;padding:0;list-style:none;color:var(--mut)}
+.legend li{display:flex;align-items:center;gap:6px}
+.chip{display:inline-block;min-width:34px;padding:1px 6px;border-radius:5px;text-align:center;font-weight:700;border:1px solid var(--line)}
+[hidden]{display:none!important}
+.h{position:sticky;z-index:2;background:var(--head);font-weight:600;text-align:left;padding:0 8px;white-space:nowrap}
+.s1{left:0;width:48px;min-width:48px}.s2{left:48px;width:150px;min-width:150px}.s3{left:198px;width:72px;min-width:72px}.s4{left:270px;width:180px;min-width:180px}
+thead th.h{z-index:4}tfoot th{position:sticky;bottom:0;z-index:5}
+#page{flex:1;min-height:0;overflow:auto}
+.tw{overflow:auto;max-height:72vh;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:14px}
+.rep{border-collapse:separate;border-spacing:0}.rep th,.rep td{min-width:56px;padding:0 8px}.rep th.l{text-align:left}
+.rep thead th{position:sticky;top:0;z-index:3;background:var(--head)}.rep thead tr+tr th{top:var(--rh)}
+.rep .h{left:0;min-width:120px}
+.rep input,.kv input{width:72px;height:calc(var(--rh) - 6px);border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);font:inherit;text-align:center}.kv input{width:100%;min-width:130px;text-align:left;padding:0 8px}
+.cards,.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-bottom:14px}.kpis{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.kpi,.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}.kpi b{display:block;font-size:1.7em}.kpi span,.mut{color:var(--mut)}
+h2{font-size:1.05em;margin:0 0 8px}
+.kv{border-collapse:collapse;width:100%}.kv th,.kv td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);height:auto;background:none}
+@media (max-width:640px){.s1,.s2,.s3{left:auto}.s4{left:0}}
+nav{display:flex;flex-wrap:wrap;gap:6px}nav a{display:flex;align-items:center;min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);text-decoration:none;font-weight:600}nav a[aria-current="page"]{background:var(--head);border-color:var(--cur);box-shadow:inset 0 -4px 0 var(--cur)}
+#wrap{flex:1;min-height:0;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:separate;border-spacing:0;user-select:none}
+#g:focus-visible{outline-offset:-3px}
+th,td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);height:var(--rh);min-width:62px;text-align:center;padding:0;background:var(--card);white-space:nowrap}
+thead th{position:sticky;top:0;z-index:3;background:var(--head);font-weight:700;cursor:pointer;line-height:1.1}
+thead th small{display:block;font-weight:500;color:var(--mut);font-size:.72em}
+th.n,td.n{position:sticky;left:0;z-index:2;min-width:200px;text-align:left;padding:0 10px;background:var(--head);cursor:pointer;font-weight:600}
+th.n{z-index:4}td.n span{display:block;font-weight:400;color:var(--mut);font-size:.78em;line-height:1.1}
+th.t,td.t{position:sticky;right:0;background:var(--head);min-width:48px;font-weight:700}
+th.t.a,td.t.a{right:48px}
+tfoot td{position:sticky;bottom:0;z-index:3;background:var(--head);font-weight:700}
+tfoot td.n{z-index:5}
+td.hol{background-image:var(--hatch)}
+td.c{cursor:cell;font-weight:700}
+td.A{background-color:var(--A-b);color:var(--A-f)}td.B{background-color:var(--B-b);color:var(--B-f)}td.C{background-color:var(--C-b);color:var(--C-f)}
+td.G{background-color:var(--G-b);color:var(--G-f)}td.M{background-color:var(--X-b);color:var(--X-f)}td.L{background-color:var(--L-b);color:var(--L-f)}
+td.ask{box-shadow:inset 0 -3px 0 var(--err)}
+td.sel{background-image:linear-gradient(var(--sel),var(--sel));box-shadow:inset 0 0 0 2px var(--cur)}
+td.cur{outline:3px solid var(--cur);outline-offset:-3px;position:relative;z-index:1}
+td input{width:100%;height:100%;border:0;outline:3px solid var(--cur);outline-offset:-3px;text-align:center;font:inherit;font-weight:700;background:var(--card);color:var(--fg);text-transform:uppercase}
+footer{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;color:var(--mut)}
+#toast{color:var(--err);font-weight:700}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);max-width:520px;width:calc(100% - 32px)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog table{width:100%}dialog td{height:auto;padding:6px 8px;text-align:left;border-right:0}
+kbd{font:inherit;font-weight:700;background:var(--head);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+@media (max-width:640px){body{padding:8px}.bar{margin-left:0}th.n,td.n{min-width:140px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#g" onclick="event.preventDefault();document.getElementById('g').focus()">Skip to attendance grid</a>
+<header>
+<h1><span id="title">Staff</span><small>Attendance · December 2026</small></h1>
+<div class="bar" id="bar" role="toolbar" aria-label="Grid tools">
+<button id="undo">Undo</button><button id="redo">Redo</button>
+<button id="prev">Copy previous day</button>
+<button id="dens" aria-pressed="false">Compact rows</button>
+<button id="big" aria-pressed="false">Larger text</button>
+<button id="help-b">Shortcuts</button>
+<button id="reset">Reset demo</button>
+<span id="saved" role="status" aria-live="polite"></span>
+</div>
+</header>
+<nav aria-label="Attendance pages"><a href="#staff">Staff</a><a href="#cl">CL</a><a href="#overall">Overall attendance</a><a href="#family">Family group</a><a href="#analysis">CL analysis</a><a href="#settings">Settings</a></nav>
+<ul class="legend" id="leg" aria-label="Code legend">
+<li><span class="chip" style="background:var(--A-b);color:var(--A-f)">A</span>A shift</li>
+<li><span class="chip" style="background:var(--B-b);color:var(--B-f)">B</span>B shift</li>
+<li><span class="chip" style="background:var(--C-b);color:var(--C-f)">C</span>C shift</li>
+<li><span class="chip" style="background:var(--G-b);color:var(--G-f)">G</span>General</li>
+<li><span class="chip" style="background:var(--X-b);color:var(--X-f)">A,B:6</span>Multiple shifts + OT hours</li>
+<li><span class="chip" style="background:var(--A-b);color:var(--A-f)">A:6</span>Single shift, custom hours worked</li>
+<li><span class="chip" style="background:var(--X-b);color:var(--X-f);box-shadow:inset 0 -3px 0 var(--err)">A,B</span>OT hours missing</li>
+<li><span class="chip" style="background:var(--L-b);color:var(--L-f)">L</span>Leave</li>
+<li><span class="chip" style="background-image:var(--hatch)">★</span>Sunday or holiday</li>
+</ul>
+<div id="wrap"><table id="g" role="grid" tabindex="0" aria-label="Monthly attendance grid. Use arrow keys to move and type a code to enter it."></table></div>
+<div id="page" hidden></div>
+<footer id="foot"><span id="stat">Click the grid, then type a code or use the arrow keys.</span><span id="toast" role="alert"></span></footer>
+<dialog id="help" aria-labelledby="ht">
+<h2 id="ht" style="margin-top:0">Keyboard shortcuts</h2>
+<table><tbody>
+<tr><td><kbd>Arrows</kbd> <kbd>Tab</kbd> <kbd>Enter</kbd></td><td>Move between cells</td></tr>
+<tr><td><kbd>Shift</kbd> + arrows</td><td>Select a range</td></tr>
+<tr><td>Type <kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> or <kbd>A,B</kbd></td><td>Enter one or more shifts (A, B, C), or G or L. Add hours after a colon: A:6 means 6 hours worked (late arrival); A,B:6 means 6 OT hours.</td></tr>
+<tr><td><kbd>F2</kbd> or double-click</td><td>Edit the cell</td></tr>
+<tr><td><kbd>Delete</kbd></td><td>Clear the selection</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>V</kbd></td><td>Copy and paste, also with Excel</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd> / <kbd>R</kbd></td><td>Fill down or right</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Y</kbd></td><td>Undo and redo</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>A</kbd></td><td>Select all</td></tr>
+</tbody></table>
+<p><button id="hclose">Close</button></p>
+</dialog>
+<script>
+const Y=2026,M=11,D=31,HOL=(()=>{try{return JSON.parse(localStorage.getItem("att-hol"))||{25:"Christmas"}}catch(e){return{25:"Christmas"}}})();
+const parse=v=>{const m=/^((?:[ABC](?:,[ABC])*)|G)(?::(\d+(?:\.\d+)?))?$/.exec(v);return m?{s:m[1],h:m[2]===undefined?null:+m[2]}:null},isP=v=>!!parse(v),ot=v=>{const p=parse(v);return p&&p.s.includes(",")&&p.h!==null?p.h:0},need=v=>{const p=parse(v);return !!p&&p.s.includes(",")&&p.h===null},disp=v=>v.replace(/:(.*)$/,v.includes(",")?" +$1h":" $1h");
+const NAMES={G:"General shift",L:"Leave","":"No entry"};const label=v=>{if(NAMES[v])return NAMES[v];const p=parse(v);if(!p)return v;const s=p.s.split(",");if(s.length>1)return "Shifts "+s.join(" and ")+(p.h===null?", overtime hours not entered":", "+p.h+" hours overtime");const b=p.s==="G"?"General shift":p.s+" shift";return p.h===null?b:b+", "+p.h+" hours worked"};
+const ALL_P=[["S015","SUDHAKAR M","Staff",["G","G"]],["S046","SANTHOSH KUMAR D","Staff",["B","B"]],["S097","AJITHKUMAR D","Staff",["","B"]],["S090","SELVAKUMAR N","Staff",["C","C"]],
+["A022","ARUN","CL",["A","A"]],["A428","JAYABHARATHI","CL",["B,C","B"]],["A459","ANANDH E","CL",["L","L"]],["A488","PREMALATHA J","CL",["B","B"]],["A496","ASARAF ALI","CL",["B","B"]],["A513","RAGU","CL",["B","B"]]];
+const GROUPS={staff:{t:"Staff",list:ALL_P.filter(p=>p[2]==="Staff")},cl:{t:"Contract labour (CL)",list:ALL_P.filter(p=>p[2]==="CL")}};
+const META={S015:["PRODUCTION"],S046:["PRODUCTION"],S097:["PRODUCTION"],S090:["PRODUCTION"],A022:["ANNAI ENTERPRISES","PRAVEEN KUMAR"],A428:["ANNAI ENTERPRISES","SUDHAKAR"],A459:["ANNAI ENTERPRISES","PRAVEEN KUMAR"],A488:["ANNAI ENTERPRISES","SANTHOSHKUMAR"],A496:["ANNAI ENTERPRISES","SANTHOSHKUMAR"],A513:["ANNAI ENTERPRISES","AJITH KUMAR"]};
+let PEOPLE=[],R=0,cur="staff";
+const KEY="att-demo-2026-12-v4",DAYN=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+let data,undo=[],redo=[],a={r:0,c:0},f={r:0,c:0},editing=null,cells=[],tm;
+const $=i=>document.getElementById(i),cls=v=>v?(v.includes(",")?"M":v.split(":")[0]):"";
+function seed(){return PEOPLE.map(p=>Array.from({length:D},(_,i)=>p[3][i]||""))}
+function loadG(g){const L=GROUPS[g].list;try{const s=localStorage.getItem(KEY+g);if(s){const d=JSON.parse(s);if(d.length===L.length)return d}}catch(e){}return L.map(p=>Array.from({length:D},(_,i)=>p[3][i]||""))}
+const DATA={staff:loadG("staff"),cl:loadG("cl")};
+function persist(){try{["staff","cl"].forEach(g=>localStorage.setItem(KEY+g,JSON.stringify(DATA[g])))}catch(e){}}
+function save(){clearTimeout(tm);tm=setTimeout(()=>{persist();
+$("saved").textContent="Saved ✓";setTimeout(()=>$("saved").textContent="",1800)},300)}
+function build(){const t=$("g");let h='<thead><tr><th class="h s1" scope="col">S.No</th><th class="h s2" scope="col">'+(cur==="cl"?"Contract":"Department")+'</th><th class="h s3" scope="col">ID</th><th class="h s4" scope="col">Name</th>';
+for(let d=1;d<=D;d++){const dt=new Date(Y,M,d),off=dt.getDay()===0||HOL[d];
+h+=`<th scope="col" data-d="${d-1}" abbr="${d} December" title="${DAYN[dt.getDay()]}${HOL[d]?" · "+HOL[d]:""}">${d}<small>${"SMTWTFS"[dt.getDay()]}${off?" ★":""}</small></th>`}
+h+='<th class="t a" scope="col">P</th><th class="t" scope="col" abbr="Overtime hours" title="Overtime hours entered on multi-shift days, like A,B:6">OT h</th></tr></thead><tbody>';
+for(let r=0;r<R;r++){h+=`<tr><td class="h s1" data-r="${r}">${r+1}</td><td class="h s2" data-r="${r}">${META[PEOPLE[r][0]][0]}</td><td class="h s3" data-r="${r}">${PEOPLE[r][0]}</td><th scope="row" class="h s4" data-r="${r}">${PEOPLE[r][1]}</th>`;
+for(let d=0;d<D;d++){const off=new Date(Y,M,d+1).getDay()===0||HOL[d+1];h+=`<td id="c${r}_${d}" class="c${off?" hol":""}" data-r="${r}" data-c="${d}"></td>`}
+h+=`<td class="t a" id="p${r}"></td><td class="t" id="l${r}"></td></tr>`}
+h+='</tbody><tfoot><tr><th scope="row" class="h s1" colspan="4">Present per day</th>';for(let d=0;d<D;d++)h+=`<td id="f${d}"></td>`;h+='<td class="t a"></td><td class="t"></td></tr></tfoot>';
+t.innerHTML=h;
+for(let r=0;r<R;r++){cells[r]=[];for(let d=0;d<D;d++)cells[r][d]=$(`c${r}_${d}`)}}
+function paint(){const r0=Math.min(a.r,f.r),r1=Math.max(a.r,f.r),c0=Math.min(a.c,f.c),c1=Math.max(a.c,f.c);
+let n=0,p=0,l=0,miss=0;
+for(let r=0;r<R;r++){let pr=0,lr=0;for(let d=0;d<D;d++){const v=data[r][d],el=cells[r][d],inS=r>=r0&&r<=r1&&d>=c0&&d<=c1;
+if(el!==editing?.el)el.textContent=disp(v);
+el.className=el.className.replace(/\b(A|B|C|G|M|L|ask|sel|cur)\b/g,"").trim()+(v?" "+cls(v):"")+(need(v)?" ask":"")+(inS?" sel":"")+(r===f.r&&d===f.c?" cur":"");
+const dt=new Date(Y,M,d+1);
+el.setAttribute("aria-label",`${PEOPLE[r][1]}, ${DAYN[dt.getDay()]} ${d+1} December${HOL[d+1]?", "+HOL[d+1]:""}: ${label(v)}`);
+el.setAttribute("aria-selected",inS?"true":"false");
+if(isP(v))pr++;lr+=ot(v);if(need(v))miss++;
+if(inS){n++;if(isP(v))p++;l+=ot(v)}}
+$("p"+r).textContent=pr;$("l"+r).textContent=+lr.toFixed(1)}
+for(let d=0;d<D;d++){let s=0;for(let r=0;r<R;r++)if(isP(data[r][d]))s++;$("f"+d).textContent=s}
+$("g").setAttribute("aria-activedescendant",`c${f.r}_${f.c}`);
+$("stat").textContent=`${PEOPLE[f.r][1]}, day ${f.c+1} · ${n} cell${n>1?"s":""} selected · ${p} present · ${+l.toFixed(1)} h OT${miss?` · ${miss} OT entries need hours`:""}`}
+function toast(m){$("toast").textContent=m;clearTimeout(toast.t);toast.t=setTimeout(()=>$("toast").textContent="",4500)}
+function norm(v){const u=String(v).trim().toUpperCase();if(u==="")return"";const[l,h,...x]=u.split(":");if(x.length)return null;const s=l.replace(/[\s,;\/]/g,"");let k;if(s==="G"||s==="L")k=[s];else{if(!/^[ABC]+$/.test(s))return null;k=[...new Set(s)].sort()}if(h===undefined)return k.join(",");if(k[0]==="L")return null;const t=h.trim();if(!/^\d+(\.\d+)?$/.test(t)||+t>24)return null;return k.join(",")+":"+(+t)}
+function apply(ch){if(!ch.length)return;undo.push(ch);redo=[];ch.forEach(x=>data[x.r][x.c]=x.n);paint();save()}
+function undoIt(){const ch=undo.pop();if(!ch)return;ch.forEach(x=>data[x.r][x.c]=x.o);redo.push(ch);paint();save()}
+function redoIt(){const ch=redo.pop();if(!ch)return;ch.forEach(x=>data[x.r][x.c]=x.n);undo.push(ch);paint();save()}
+function setCells(list){const ch=[];list.forEach(([r,c,v])=>{if(r<0||r>=R||c<0||c>=D)return;if(data[r][c]!==v)ch.push({r,c,o:data[r][c],n:v})});apply(ch)}
+function rng(){return{r0:Math.min(a.r,f.r),r1:Math.max(a.r,f.r),c0:Math.min(a.c,f.c),c1:Math.max(a.c,f.c)}}
+function move(dr,dc,ext){f={r:Math.max(0,Math.min(R-1,f.r+dr)),c:Math.max(0,Math.min(D-1,f.c+dc))};if(!ext)a={...f};paint();cells[f.r][f.c].scrollIntoView({block:"nearest",inline:"nearest"})}
+function edit(init){const el=cells[f.r][f.c],old=data[f.r][f.c],i=document.createElement("input");i.value=init===undefined?old:init;
+i.setAttribute("aria-label","Attendance code, press Enter to save, Escape to cancel");
+el.textContent="";el.appendChild(i);editing={el};i.focus();if(init===undefined)i.select();
+let done=false;const end=(commit,dr,dc)=>{if(done)return;done=true;const v=i.value;editing=null;el.textContent="";
+if(commit){const n=norm(v);if(n===null)toast(`“${v.trim()}” isn’t a valid code. Use shifts A, B, C (several like A,B), G or L. Add hours after a colon: A:6 for hours worked, A,B:6 for OT hours.`);else setCells([[f.r,f.c,n]])}
+paint();$("g").focus();if(dr||dc)move(dr,dc)};
+i.onkeydown=e=>{e.stopPropagation();if(e.key==="Enter"){e.preventDefault();end(true,e.shiftKey?-1:1,0)}
+else if(e.key==="Tab"){e.preventDefault();end(true,0,e.shiftKey?-1:1)}else if(e.key==="Escape")end(false,0,0)};
+i.onblur=()=>end(true,0,0)}
+const G=$("g");
+G.addEventListener("keydown",e=>{if(editing)return;const k=e.key,ctl=e.ctrlKey||e.metaKey;
+if(ctl){const kk=k.toLowerCase();
+if(kk==="z"){e.preventDefault();e.shiftKey?redoIt():undoIt()}else if(kk==="y"){e.preventDefault();redoIt()}
+else if(kk==="a"){e.preventDefault();a={r:0,c:0};f={r:R-1,c:D-1};paint()}
+else if(kk==="d"||kk==="r"){e.preventDefault();const g=rng(),L=[];
+if(kk==="d")for(let c=g.c0;c<=g.c1;c++)for(let r=g.r0+1;r<=g.r1;r++)L.push([r,c,data[g.r0][c]]);
+else for(let r=g.r0;r<=g.r1;r++)for(let c=g.c0+1;c<=g.c1;c++)L.push([r,c,data[r][g.c0]]);setCells(L)}
+return}
+const ext=e.shiftKey;
+if(k==="ArrowDown"){e.preventDefault();move(1,0,ext)}else if(k==="ArrowUp"){e.preventDefault();move(-1,0,ext)}
+else if(k==="ArrowLeft"){e.preventDefault();move(0,-1,ext)}else if(k==="ArrowRight"){e.preventDefault();move(0,1,ext)}
+else if(k==="Tab"){const last=!ext&&f.r===R-1&&f.c===D-1,first=ext&&f.r===0&&f.c===0;if(last||first)return;e.preventDefault();move(0,ext?-1:1,false)}
+else if(k==="Enter"){e.preventDefault();move(ext?-1:1,0,false)}
+else if(k==="Home"){e.preventDefault();f.c=0;if(!ext)a={...f};paint()}else if(k==="End"){e.preventDefault();f.c=D-1;if(!ext)a={...f};paint()}
+else if(k==="Delete"||k==="Backspace"){e.preventDefault();const g=rng(),L=[];for(let r=g.r0;r<=g.r1;r++)for(let c=g.c0;c<=g.c1;c++)L.push([r,c,""]);setCells(L)}
+else if(k==="F2"){e.preventDefault();edit()}
+else if(k.length===1&&/[A-Za-z,]/.test(k)&&!e.altKey){e.preventDefault();edit(k)}});
+G.addEventListener("copy",e=>{if(editing)return;e.preventDefault();const g=rng(),rows=[];
+for(let r=g.r0;r<=g.r1;r++){const row=[];for(let c=g.c0;c<=g.c1;c++)row.push(data[r][c]);rows.push(row.join("\t"))}e.clipboardData.setData("text/plain",rows.join("\n"))});
+G.addEventListener("paste",e=>{if(editing)return;e.preventDefault();const t=e.clipboardData.getData("text/plain");if(!t)return;
+const g=rng(),rows=t.replace(/\r/g,"").replace(/\n$/,"").split("\n").map(x=>x.split("\t")),L=[];let bad=0;
+rows.forEach((row,i)=>row.forEach((v,j)=>{const n=norm(v);if(n===null){bad++;return}L.push([g.r0+i,g.c0+j,n])}));
+setCells(L);if(bad)toast(`${bad} pasted value${bad>1?"s were":" was"} skipped because ${bad>1?"they are":"it is"} not a valid code.`)});
+let drag=false;
+G.addEventListener("mousedown",e=>{const td=e.target.closest("td,th");if(!td||editing)return;
+if(td.classList.contains("c")){f={r:+td.dataset.r,c:+td.dataset.c};if(!e.shiftKey)a={...f};drag=true}
+else if(td.dataset.r!==undefined){a={r:+td.dataset.r,c:0};f={r:+td.dataset.r,c:D-1}}
+else if(td.dataset.d!==undefined){a={r:0,c:+td.dataset.d};f={r:R-1,c:+td.dataset.d}}paint()});
+G.addEventListener("mouseover",e=>{if(!drag)return;const td=e.target.closest("td.c");if(td){f={r:+td.dataset.r,c:+td.dataset.c};paint()}});
+document.addEventListener("mouseup",()=>drag=false);
+G.addEventListener("dblclick",e=>{if(e.target.closest("td.c"))edit()});
+$("undo").onclick=undoIt;$("redo").onclick=redoIt;
+$("prev").onclick=()=>{const g=rng(),L=[];for(let r=g.r0;r<=g.r1;r++)for(let c=g.c0;c<=g.c1;c++)if(c>0)L.push([r,c,data[r][c-1]]);setCells(L)};
+$("reset").onclick=()=>{DATA[cur]=data=seed();undo=[];redo=[];paint();save()};
+function tog(id,c){const b=$(id),on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);document.body.classList.toggle(c,on)}
+$("dens").onclick=()=>tog("dens","compact");$("big").onclick=()=>tog("big","large");
+$("help-b").onclick=()=>$("help").showModal();$("hclose").onclick=()=>$("help").close();
+function route(){persist();const hs=location.hash.slice(1);cur=VIEWS.includes(hs)?hs:"staff";const gr=cur==="staff"||cur==="cl";["bar","leg","wrap","foot"].forEach(i=>$(i).hidden=!gr);$("page").hidden=gr;
+if(gr){PEOPLE=GROUPS[cur].list;R=PEOPLE.length;data=DATA[cur];undo=[];redo=[];a={r:0,c:0};f={r:0,c:0};editing=null;build();paint()}else $("page").innerHTML=PAGE[cur]();
+$("title").textContent=TITLES[cur];document.title="Attendance · "+TITLES[cur]+" · December 2026";
+$("g").setAttribute("aria-label",TITLES[cur]+" monthly attendance grid. Use arrow keys to move and type a shift to enter it.");
+document.querySelectorAll("nav a").forEach(x=>{if(x.getAttribute("href")==="#"+cur)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")})}
+const VIEWS=["staff","cl","overall","family","analysis","settings"],TITLES={staff:"Staff",cl:"Contract labour (CL)",overall:"Overall attendance",family:"Family group",analysis:"CL analysis",settings:"Settings"};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),days=[...Array(D).keys()],FGK="att-fg-2026-12",pct=(x,y)=>(y?(100*x/y).toFixed(1):"0.0")+"%",f1=x=>+x.toFixed(1);
+let FG;try{FG=JSON.parse(localStorage.getItem(FGK))||{}}catch(e){FG={}}
+const FGD={"1|A":[28,29,29,0,2,4,2,2,16],"1|B":[28,29,29,0,3,2,3,3,24],"1|C":[28,29,25,0,4,8,4,4,32]},fg=(d,s)=>FG[d+"|"+s]||FGD[d+"|"+s]||[0,0,0,0,0,0,0,0,0];
+const LB=["Plan","Actual","New manpower","Absent trainee","Absent CL","Late","Replacement","Two shifts continue","Overtime hours"];
+const saveHol=()=>{try{localStorage.setItem("att-hol",JSON.stringify(HOL))}catch(e){}};
+function pOverall(){const rows=[["STAFF","staff"],["DET",null],["TRAINEE",null],["CL","cl"]];
+let h='<div class="tw"><table class="rep"><thead><tr><th class="h" rowspan="2">CATEGORY</th>'+days.map(d=>`<th colspan="4">${d+1} Dec</th>`).join("")+'</tr><tr>'+days.map(()=>"<th>A</th><th>B</th><th>C</th><th>TOTAL</th>").join("")+'</tr></thead><tbody>';
+rows.forEach(([n,g])=>{h+=`<tr><th class="h">${n}</th>`;days.forEach(d=>{const c=["A","B","C"].map(s=>g?DATA[g].filter(r=>{const p=parse(r[d]);return p&&p.s.split(",").includes(s)}).length:0);h+=c.map(x=>`<td>${x}</td>`).join("")+`<td><b>${c[0]+c[1]+c[2]}</b></td>`});h+="</tr>"});
+h+='<tr><th class="h">OT (hours)</th>'+days.map(d=>`<td></td><td></td><td></td><td><b>${f1(["staff","cl"].reduce((a,g)=>a+DATA[g].reduce((b,r)=>b+ot(r[d]),0),0))}</b></td>`).join("")+"</tr></tbody></table></div>";return h}
+function pFamily(){let h='<div class="tw"><table class="rep"><thead><tr><th class="h">DATE</th><th>SHIFT</th><th>TOTAL MANPOWER PLAN</th><th>ACTUAL MANPOWER COUNT</th><th>NEW MANPOWER</th><th>ABSENT TRAINEE</th><th>ABSENT CL</th><th>ABSENT %</th><th>SHIFT MANPOWER LATE</th><th>LATE MANPOWER %</th><th>REPLACE MANPOWER LATE</th><th>TWO SHIFTS CONTINUE MANPOWER</th><th>OVER TIME (HRS)</th></tr></thead><tbody>';
+days.forEach(d=>["A","B","C"].forEach((s,j)=>{const v=fg(d+1,s),i=n=>`<td><input type="number" min="0" step="any" data-i="${n}" value="${v[n]}" aria-label="${LB[n]}, ${d+1} December, shift ${s}"></td>`;
+h+=`<tr data-k="${d+1}|${s}">${j?"":`<th class="h" rowspan="3" scope="rowgroup">${String(d+1).padStart(2,"0")}.12.2026</th>`}<th scope="row">${s}</th>${i(0)}${i(1)}${i(2)}${i(3)}${i(4)}<td class="pc">${pct(v[4],v[0])}</td>${i(5)}<td class="pc">${pct(v[5],v[0])}</td>${i(6)}${i(7)}${i(8)}</tr>`}));
+return h+"</tbody></table></div>"}
+function pAnalysis(){const L=GROUPS.cl.list.map((p,i)=>{const r=DATA.cl[i],m=META[p[0]];return{n:p[1],id:p[0],c:m[0],s:m[1],pd:r.filter(isP).length,ld:r.filter(v=>v==="L").length,oh:r.reduce((a,v)=>a+ot(v),0)}}),sum=k=>L.reduce((a,x)=>a+x[k],0);
+const grp=k=>{const m={};L.forEach(x=>{const o=m[x[k]]||(m[x[k]]=[0,0,0,0]);o[0]++;o[1]+=x.pd;o[2]+=x.ld;o[3]+=x.oh});return Object.entries(m).map(([n,o])=>[n,o[0],o[1],o[2],f1(o[3])])};
+const tbl=(t,hd,rows)=>`<h2>${t}</h2><div class="tw"><table class="rep"><thead><tr>${hd.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((x,i)=>i?`<td>${esc(x)}</td>`:`<th scope="row" class="l">${esc(x)}</th>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+const kp=[["CL employees",L.length],["Contracts",new Set(L.map(x=>x.c)).size],["Supervisors",new Set(L.map(x=>x.s)).size],["Present days",sum("pd")],["Leave days",sum("ld")],["OT hours",f1(sum("oh"))]],hd=["Name","Employees","Present days","Leave days","OT hours"];
+return `<div class="kpis">${kp.map(([a,b])=>`<div class="kpi"><span>${a}</span><b>${b}</b></div>`).join("")}</div>`+tbl("Headcount by contract",["Contract",...hd.slice(1)],grp("c"))+tbl("Headcount by supervisor",["Supervisor",...hd.slice(1)],grp("s"))+tbl("Overtime leaders",["Name","ID","Contract","Supervisor","OT hours"],[...L].sort((a,b)=>b.oh-a.oh).slice(0,5).map(x=>[x.n,x.id,x.c,x.s,f1(x.oh)]))}
+function pSettings(){const hl=Object.entries(HOL).sort((a,b)=>a[0]-b[0]);
+return `<div class="cards"><section class="card"><h2>1 · Month details</h2><table class="kv"><tr><th>Year</th><td>2026</td></tr><tr><th>Month</th><td>December</td></tr><tr><th>Month starts</th><td>01 Dec 2026</td></tr><tr><th>Month ends</th><td>31 Dec 2026</td></tr></table><p class="mut">Switching month and year isn’t built yet.</p></section>
+<section class="card"><h2>2 · Holidays</h2><table class="kv"><thead><tr><th>Date</th><th>Reason</th><th>Day</th><th></th></tr></thead><tbody>${hl.map(([d,r])=>`<tr data-d="${d}"><td>${String(d).padStart(2,"0")}.12.2026</td><td><input data-h="r" value="${esc(r)}" aria-label="Reason for ${d} December"></td><td>${DAYN[new Date(Y,M,+d).getDay()]}</td><td><button data-h="del" aria-label="Remove holiday ${d} December">Remove</button></td></tr>`).join("")}</tbody></table>
+<p><label>Add holiday, day of month <input type="number" id="hd" min="1" max="31" style="width:70px"></label> <input id="hr" placeholder="Reason" aria-label="Holiday reason"> <button id="hadd">Add</button></p></section>
+<section class="card"><h2>3 · Allowed codes</h2><table class="kv"><tbody><tr><th>A, B, C</th><td>Shift A, B or C</td></tr><tr><th>A,B</th><td>Multiple shifts</td></tr><tr><th>A:6</th><td>Single shift, 6 hours worked</td></tr><tr><th>A,B:6</th><td>Multiple shifts, 6 OT hours</td></tr><tr><th>G</th><td>General shift</td></tr><tr><th>L</th><td>Leave</td></tr></tbody></table></section></div>`}
+const PAGE={overall:pOverall,family:pFamily,analysis:pAnalysis,settings:pSettings},P=$("page");
+P.addEventListener("input",e=>{const el=e.target,tr=el.closest("tr");if(!tr)return;
+if(tr.dataset.k){const k=tr.dataset.k,v=fg(...k.split("|")).slice();v[+el.dataset.i]=Math.max(0,+el.value||0);FG[k]=v;const c=tr.querySelectorAll(".pc");c[0].textContent=pct(v[4],v[0]);c[1].textContent=pct(v[5],v[0]);try{localStorage.setItem(FGK,JSON.stringify(FG))}catch(x){}}
+else if(el.dataset.h==="r"){HOL[tr.dataset.d]=el.value;saveHol()}});
+P.addEventListener("click",e=>{const b=e.target;if(b.dataset.h==="del"){delete HOL[b.closest("tr").dataset.d];saveHol();route()}
+else if(b.id==="hadd"){const d=+$("hd").value;if(d>=1&&d<=D){HOL[d]=$("hr").value.trim()||"Holiday";saveHol();route()}else{$("hd").setAttribute("aria-invalid","true");$("hd").focus()}}});
+addEventListener("hashchange",route);route();
+</script>
+</body>
+</html>

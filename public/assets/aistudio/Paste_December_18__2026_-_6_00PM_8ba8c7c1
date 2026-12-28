@@ -1,0 +1,955 @@
+# MASTER PROMPT: Workforce Attendance Management System – Complete UI/UX Redesign and Feature Enhancement
+
+## ROLE
+
+Act as a Senior Product Designer, UX Architect, Software Engineer, Database Architect and Manufacturing Workforce Management Systems Expert.
+
+I want to significantly upgrade my existing Workforce Attendance Management System into a modern, professional, minimalistic and intelligent manufacturing workforce management application.
+
+I will provide screenshots and access to the existing application/source code.
+
+Your first responsibility is to understand the existing application, its workflows, features, database structure and business logic. Build upon the existing system rather than unnecessarily replacing it.
+
+The objective is to create an application that makes daily attendance recording extremely simple while handling complex working-hour calculations, overtime, COFF, weekly offs, holidays, shift rotations and monthly attendance closing accurately.
+
+Do not just change the appearance. Improve the entire user experience, data model, business logic and configuration architecture.
+
+---
+
+# 1. DESIGN PHILOSOPHY
+
+Create a premium enterprise application inspired by the usability of Linear, Notion, modern ERP systems and high-quality SaaS products.
+
+The design must be:
+
+- Minimalistic and professional.
+- Clean and uncluttered.
+- Easy to understand for factory supervisors and HR users.
+- Optimized for fast daily attendance entry.
+- Responsive to different screen sizes.
+- Rich in functionality without looking complicated.
+- Consistent in colours, typography, spacing and interactions.
+- Smooth, with subtle animations and transitions.
+- Customizable according to individual user preferences.
+
+The attendance grid must be the primary workspace.
+
+Avoid making the interface look like an ordinary Excel spreadsheet. However, retain the convenience of spreadsheet-like editing, keyboard navigation, bulk selection and copy/paste.
+
+Use progressive disclosure: rarely used features should remain hidden until needed.
+
+---
+
+# 2. NEW ATTENDANCE RECORDING SYSTEM
+
+Fundamentally redesign the attendance entry logic.
+
+The attendance grid must contain ONLY FOUR SHIFT IDENTIFIERS:
+
+- A = Shift A
+- B = Shift B
+- C = Shift C
+- G = Shift G
+
+Do not use L, OFF, COFF or other non-shift codes as normal attendance entries.
+
+The system should primarily record which shifts an employee worked and the actual working hours for each shift.
+
+## Attendance entry examples
+
+| Entry | Meaning |
+|---|---|
+| A | Worked normal Shift A |
+| B | Worked normal Shift B |
+| C | Worked normal Shift C |
+| G | Worked normal Shift G |
+| A:7 | Worked 7 hours in Shift A |
+| A,B | Worked both A and B |
+| A:7,B:4 | Worked 7 hours in A and 4 hours in B |
+| C:6,G | Worked 6 hours in C and normal configured hours in G |
+
+Use comma-separated values for employees working multiple shifts.
+
+For partial hours, explicitly associate hours with the corresponding shift.
+
+Prefer `A:7,B:4` rather than ambiguous formats such as `A,B:4`.
+
+## Attendance grid editing
+
+When a user clicks an attendance cell:
+
+- Open a small contextual attendance editor.
+- Provide A, B, C and G as selectable shifts.
+- Allow selecting multiple shifts.
+- Allow entering actual hours for individual shifts.
+- Display a clear entry preview.
+- Support keyboard navigation.
+- Support copying and pasting attendance.
+- Allow bulk attendance updates.
+- Support undo and redo.
+- Validate incorrect entries.
+- Save changes with clear feedback.
+
+Do not make normal attendance entry unnecessarily complicated.
+
+A blank cell means attendance has not yet been recorded. It must not automatically mean absent, leave or weekly off.
+
+---
+
+# 3. SEPARATE ATTENDANCE AND OT RECORDING
+
+Attendance and overtime must be independent.
+
+The normal attendance editor should only handle the shifts worked and their actual working hours.
+
+OT must be recorded using a dedicated icon inside the attendance grid.
+
+## OT entry through a dedicated icon
+
+Introduce a small clock-plus icon or similar visual indicator inside each attendance cell.
+
+Expected behaviour:
+
+1. When a user hovers over, focuses or selects a cell, show a small OT icon.
+2. The icon should not permanently occupy space in every cell.
+3. Clicking the icon opens a separate OT Details popover or contextual panel.
+4. Clicking the OT icon must not open or modify the normal attendance editor.
+5. The panel should show the employee name, date and shifts already recorded for that day.
+6. The user explicitly selects which shift the OT belongs to.
+7. Provide A, B, C, G and Extra Shift as OT attribution options.
+8. Allow entering OT hours and minutes.
+9. Optionally allow OT start time and end time.
+10. Allow selecting an OT reason from configurable options.
+11. Support multiple OT entries for the same employee and date.
+12. Allow editing and deleting OT entries subject to permissions.
+
+Do not automatically assume that OT belongs to the first, last or longest shift.
+
+The user must explicitly identify the shift associated with OT.
+
+## OT examples
+
+| Shifts worked | OT shift | OT hours |
+|---|---|---:|
+| A | A | 2 |
+| B,C | C | 2 |
+| B,C | B | 1 |
+| A,B | B | 3 |
+| A,B,C | C | 2 |
+| C | Extra Shift | 4 |
+
+Multiple OT records must be supported.
+
+Example:
+
+| OT shift | OT hours |
+|---|---:|
+| B | 2 |
+| C | 1 |
+| Total | 3 |
+
+## OT display in the grid
+
+Keep the attendance grid compact.
+
+Examples:
+
+- Normal attendance: B,C
+- Attendance with OT: B,C + small OT indicator
+- OT indicator tooltip: OT 2h · C
+- Multiple OT entries: OT 3h · 2 records
+
+The icon must have different visual states for:
+
+- No OT recorded.
+- OT recorded but pending approval.
+- OT approved.
+- OT rejected.
+
+Provide a way to hide OT indicators for users who prefer a more compact grid.
+
+## OT data separation
+
+Maintain OT as separate records linked to the employee, date and relevant attendance records.
+
+OT attribution identifies the shift associated with the overtime. It must not automatically determine OT eligibility or compensation.
+
+Keep actual attendance hours, additional working hours, OT-eligible hours and approved OT hours as separate values.
+
+---
+
+# 4. SETTINGS PAGE – CENTRAL CONFIGURATION SYSTEM
+
+The Settings page must become the central location for configuring all factory attendance and working-hour policies.
+
+No important business rule should be hardcoded.
+
+Organize Settings into the following independent modules.
+
+## A. Shift Configuration
+
+Configure A, B, C and G independently.
+
+For each shift, provide:
+
+- Shift name.
+- Shift code.
+- Start time.
+- End time.
+- Standard working hours.
+- Break duration.
+- Paid/unpaid break.
+- Grace period for late arrival.
+- Early departure tolerance.
+- Overnight shift support.
+- Active/inactive option.
+
+Allow administrators to change shift timings without modifying application code.
+
+Correctly handle overnight shifts that start on one calendar day and end on the next.
+
+## B. Working Hours Settings
+
+Provide configurable settings for:
+
+- Standard daily working hours.
+- Standard weekly working hours.
+- Standard monthly working hours.
+- Working days per week.
+- Working hours by shift.
+- Gross working hours.
+- Net working hours.
+- Paid and unpaid breaks.
+- Break deduction method.
+- Hour calculation precision.
+- Rounding method: Down, Nearest or Up.
+- Minimum working hours.
+- Shortfall calculation.
+- Multiple-shift calculations.
+- Scheduled versus actual hours.
+
+Allow different working-hour policies for different departments and employee categories.
+
+The system must distinguish between scheduled hours and actual working hours.
+
+## C. OVERTIME SETTINGS
+
+Create a comprehensive OT configuration page.
+
+### OT calculation methods
+
+Allow the administrator to choose:
+
+- Daily OT calculation.
+- Weekly OT calculation.
+- Combined daily and weekly OT calculation.
+
+Prevent duplicate overtime calculations when daily and weekly rules overlap.
+
+### OT eligibility
+
+Allow individual rules for:
+
+- Regular working days.
+- Weekly offs.
+- Public holidays.
+- Additional shifts.
+- Emergency or extra-duty work.
+
+### OT calculation parameters
+
+Allow configuration of:
+
+- Daily OT threshold.
+- Weekly OT threshold.
+- Minimum eligible OT duration.
+- OT rounding.
+- Maximum OT per day.
+- Maximum OT per week.
+- Maximum OT per month.
+- OT warning thresholds.
+- Different policies for different employee categories.
+
+### OT compensation methods
+
+Support:
+
+- Paid OT.
+- OT converted into COFF.
+- Split payment and COFF.
+- Manual approval before crediting.
+
+### OT approvals
+
+Support configurable approval workflows:
+
+- Production Supervisor.
+- Department Manager.
+- HR.
+- Payroll.
+
+Maintain separate records for potential OT, approved OT and rejected OT.
+
+## D. COFF / COMPENSATORY OFF SETTINGS
+
+Create a separate COFF configuration module.
+
+Provide configurable options for:
+
+- COFF eligibility conditions.
+- Eligible work categories.
+- Minimum additional working hours.
+- Hour-based conversion.
+- Full-shift-based conversion.
+- COFF conversion ratio.
+- Approval requirements.
+- Maximum accumulated COFF.
+- COFF expiry.
+- Carry-forward.
+- Full-day utilisation.
+- Half-day utilisation.
+- Hourly utilisation.
+- Manual credit and debit adjustments.
+
+Maintain a proper COFF ledger containing:
+
+- Earned credits.
+- Utilised credits.
+- Expired credits.
+- Adjustments.
+- Remaining balance.
+
+Do not automatically generate COFF for every additional working hour. Apply the company's configured policy.
+
+## E. WEEKLY OFF, HOLIDAY AND DAY CALENDAR SETTINGS
+
+This module is particularly important.
+
+All weekly offs, Sundays, public holidays and custom factory non-working days must be entered and maintained in Settings.
+
+**Users should not have to manually enter these descriptions in the attendance grid.**
+
+The attendance grid must automatically retrieve the configured calendar information and display it.
+
+### Calendar configuration options
+
+Support:
+
+1. Recurring weekly offs, such as every Sunday.
+2. Specific weekly-off patterns.
+3. Public holidays.
+4. Festival holidays.
+5. Custom factory leave days.
+6. Factory maintenance days.
+7. Factory shutdown periods.
+8. Special holidays.
+9. Date-range holidays.
+10. Department-specific holidays.
+11. Employee-specific weekly offs.
+12. Custom calendar descriptions.
+
+Each calendar entry should contain:
+
+- Date or recurring pattern.
+- Day type.
+- Description/reason.
+- Applicable factory, department or employees.
+- Effective date.
+- Optional date range.
+- Active/inactive status.
+
+Examples:
+
+| Date | Day type | Description |
+|---|---|---|
+| Every Sunday | Weekly Off | Sunday Leave |
+| 25 December | Public Holiday | Christmas |
+| 14 December | Custom Holiday | Factory Maintenance |
+| 15–16 January | Festival Holiday | Pongal Holiday |
+| 31 December | Factory Shutdown | Annual Maintenance |
+
+Allow administrators to edit calendar entries with an appropriate audit trail.
+
+The grid must only display calendar entries. Calendar creation and maintenance belong in Settings.
+
+Distinguish factory-wide non-working days from individual employee leave records.
+
+Do not assume Sunday is a weekly off for every employee. Use the applicable employee or department calendar.
+
+## F. Employee Policy Assignment
+
+Create configurable policy profiles.
+
+Examples:
+
+- Production – Rotational Shift.
+- General Shift – Staff.
+- Maintenance Team.
+- Contract Workforce.
+
+Allow policy assignment at:
+
+- Factory level.
+- Department level.
+- Employee category level.
+- Individual employee level.
+
+Support policy effective dates and preserve historical policies for completed attendance periods.
+
+## G. APPROVAL AND PERMISSION SETTINGS
+
+Provide:
+
+- Attendance editing permissions.
+- OT approval workflows.
+- Monthly attendance approval.
+- Month locking.
+- Reopening closed months.
+- Manager permissions.
+- HR permissions.
+- Admin permissions.
+- Audit history.
+
+---
+
+# 5. IMPORTANT: HOW CONFIGURED LEAVE DAYS MUST APPEAR IN THE ATTENDANCE GRID
+
+This is a major UI/UX requirement.
+
+Weekly offs, Sunday leave, public holidays and custom factory leave days are already entered through the Settings page.
+
+The grid must automatically display these configured entries.
+
+Do not add another manual leave-entry form to the attendance grid.
+
+Do not create separate L, OFF or COFF attendance codes.
+
+## A. Introduce a permanently pinned vertical Day Information panel
+
+Create a dedicated panel called:
+
+**Day Information**
+
+It should appear alongside the attendance grid and display the configured non-working days and holiday descriptions as vertically stacked entries.
+
+Example:
+
+- 06 Dec – Sunday Leave
+- 13 Dec – Sunday Leave
+- 14 Dec – Factory Maintenance
+- 20 Dec – Sunday Leave
+- 25 Dec – Christmas Holiday
+- 27 Dec – Sunday Leave
+
+Each entry should display:
+
+- Date.
+- Day type.
+- Configured description.
+
+Use subtle category-specific visual indicators.
+
+The panel must remain visible while the user scrolls the attendance grid.
+
+### Critical sticky behaviour
+
+The Day Information panel must:
+
+- Stay fixed while the attendance grid scrolls horizontally.
+- Stay fixed while employee rows scroll vertically.
+- Remain visible within the available application viewport.
+- Never disappear behind the attendance table.
+- Have its own independent internal scrolling when necessary.
+- Not interfere with frozen employee columns.
+- Not interfere with the sticky date header.
+- Not interfere with the collapsible right-side totals or bottom summary.
+
+This panel is a separate pinned interface component, not part of the horizontally or vertically scrolling attendance table.
+
+### B. Clicking a calendar entry
+
+When a user clicks a Day Information entry:
+
+- Automatically scroll the attendance grid to the matching date.
+- Bring the corresponding date column into view.
+- Temporarily highlight that date column.
+- Show the full configured day description.
+- Maintain the pinned panel visibility.
+
+### C. Visual indicators inside the attendance grid
+
+In addition to the pinned panel, visually identify configured non-working dates in the grid.
+
+For example:
+
+- Sunday columns receive a subtle background tint.
+- Custom factory holidays receive a different subtle tint.
+- Public holidays receive their own visual indicator.
+- Show a small marker or short label in the date header.
+- Display the full description through a tooltip or the Day Information panel.
+
+Do not repeat long descriptions inside every employee cell.
+
+Keep the visual treatment subtle so that normal attendance remains easy to read.
+
+### D. Repeating weekly offs
+
+For recurring days such as Sundays:
+
+- Generate the applicable dates automatically from the Settings configuration.
+- Display the dates in the Day Information panel.
+- Allow grouping repeated entries under a common description where useful.
+- Preserve date-specific navigation.
+
+### E. Employee-specific calendars
+
+When employees have different weekly-off patterns:
+
+- Display the relevant calendar information based on the active employee filters.
+- Distinguish factory-wide, department-specific and employee-specific entries.
+- Avoid incorrectly presenting a factory-wide weekly off as applicable to every employee.
+
+### F. Important distinction
+
+A configured factory non-working day must not automatically erase or block actual attendance.
+
+If an employee works on a configured holiday or weekly off, the user must still be able to enter A, B, C or G.
+
+The system should use the configured calendar entry to determine the relevant policy for additional working hours, OT and COFF eligibility.
+
+Individual approved annual leave or personal leave must be maintained as separate employee leave records, not confused with factory-wide holidays.
+
+---
+
+# 6. ATTENDANCE GRID UI/UX REDESIGN
+
+The attendance grid must be the main workspace.
+
+## A. Collapsible right-side totals
+
+Currently, right-side summary columns occupy permanent space.
+
+Introduce a dedicated toolbar icon to show or hide these columns.
+
+When hidden:
+
+- Attendance date columns should automatically use the available width.
+- The grid must remain properly aligned.
+- Employee identity columns remain frozen.
+- The layout should resize smoothly.
+
+Allow administrators to configure which employee summary columns appear.
+
+Possible summary columns include:
+
+- Total attendance hours.
+- Total actual working hours.
+- Working-hour shortfall.
+- Approved OT hours.
+- COFF balance.
+
+## B. Collapsible bottom summary
+
+Move daily shift-wise workforce summaries into a collapsible bottom drawer.
+
+Possible metrics:
+
+- Shift A manpower.
+- Shift B manpower.
+- Shift C manpower.
+- Shift G manpower.
+- Total workforce.
+- Additional working hours.
+
+Requirements:
+
+- Dedicated show/hide icon.
+- Smooth animation.
+- Independent from right-side summary visibility.
+- Remember the user's last preference.
+- Allow customizing displayed metrics.
+
+## C. Sticky grid elements
+
+Implement:
+
+- Frozen employee ID column.
+- Frozen employee name column.
+- Sticky date header.
+- Independently scrolling attendance grid.
+- Fixed Day Information panel.
+
+Ensure all these elements work together without overlapping or misaligning.
+
+## D. Minimalistic attendance cells
+
+- Remove unnecessary vertical borders.
+- Use subtle row separators.
+- Use compact shift indicators.
+- Use subtle shift-specific colours.
+- Improve employee name readability.
+- Highlight the current date.
+- Add clean hover and selection states.
+- Support compact and comfortable density.
+- Display partial-hour attendance clearly.
+
+## E. Improved toolbar
+
+Provide:
+
+- Employee search.
+- Department filter.
+- Employee category filter.
+- Date selector.
+- Day, week and full-month views.
+- Sort options.
+- Column visibility.
+- Summary visibility.
+- Import/export.
+- Saved views.
+- Calendar information visibility.
+
+Hide rarely used actions inside contextual menus.
+
+---
+
+# 7. ADVANCED ATTENDANCE FEATURES
+
+## A. Bulk operations
+
+Allow multiple employees or cells to be selected.
+
+Provide:
+
+- Assign shifts.
+- Update working hours.
+- Copy previous-day attendance.
+- Copy previous-week attendance.
+- Apply shift rotation.
+- Clear selected cells.
+- Bulk update attendance.
+- Export selected records.
+
+## B. Shift rotation management
+
+Create automatic rotation templates for A/B/C/G.
+
+Support:
+
+- Rotation groups.
+- Rotation schedules.
+- Monthly roster generation.
+- Future shift previews.
+- Employee-specific overrides.
+- Shift conflict detection.
+- Department-wise scheduling.
+
+Keep planned roster shifts separate from actual attendance records.
+
+## C. Attendance validation and alerts
+
+Identify:
+
+- Missing attendance.
+- Invalid entries.
+- Duplicate records.
+- Unexpected working hours.
+- Missing OT approvals.
+- Excessive overtime.
+- Insufficient rest between shifts.
+- Unexpected shift changes.
+- Incomplete monthly attendance.
+
+Provide a notification panel with direct links to affected employees and dates.
+
+## D. Employee quick view
+
+Clicking an employee name should open a right-side employee profile panel.
+
+Display:
+
+- Employee ID.
+- Employee name.
+- Department.
+- Designation.
+- Current roster.
+- Monthly attendance.
+- Working-hour summary.
+- OT history.
+- Leave history.
+- COFF balance.
+- Recent activity.
+
+Do not navigate away from the attendance workspace unnecessarily.
+
+## E. Workforce analytics
+
+Create an advanced interactive analytics workspace containing:
+
+- Daily manpower.
+- Shift-wise manpower.
+- Department-wise attendance.
+- Attendance percentage.
+- Working-hour trends.
+- Overtime analysis.
+- Leave analysis.
+- Absenteeism patterns.
+- Monthly comparisons.
+- COFF balances.
+- Planned versus actual manpower.
+
+## F. Additional productivity features
+
+- Command palette using Ctrl + K.
+- Undo/redo.
+- Keyboard shortcuts.
+- Saved filter views.
+- Change history.
+- User activity logs.
+- Excel/CSV/PDF exports.
+- Import templates.
+- Customizable columns.
+- Light/dark themes.
+
+---
+
+# 8. MONTHLY ATTENDANCE CLOSING
+
+Create a dedicated monthly closing workflow.
+
+At the end of each month, calculate and review:
+
+- Total actual working hours.
+- Shift-wise working hours.
+- Scheduled working hours.
+- Working-hour shortfall.
+- Additional working hours.
+- Potential OT hours.
+- Approved OT hours.
+- OT payment hours.
+- COFF eligible hours.
+- COFF credits earned.
+- COFF utilised.
+- Remaining COFF balance.
+- Individual leave taken.
+- Absence records.
+- Weekly-off work.
+- Holiday work.
+
+### Monthly closing sequence
+
+1. Check missing attendance.
+2. Validate attendance entries.
+3. Review calendar and weekly-off assignments.
+4. Review working-hour shortfalls.
+5. Calculate additional working hours.
+6. Apply OT rules.
+7. Review OT approvals.
+8. Apply COFF eligibility rules.
+9. Review leave and holiday work.
+10. Generate monthly attendance summary.
+11. Obtain supervisor and HR approval.
+12. Lock the finalized month.
+
+Allow authorized administrators to reopen a closed month with an audit record.
+
+---
+
+# 9. DATABASE AND SOFTWARE ARCHITECTURE
+
+Do not store the entire attendance or OT entry as a single text field.
+
+Use structured, normalized records.
+
+Recommended conceptual data entities:
+
+1. Employee.
+2. Department.
+3. Shift Configuration.
+4. Shift Roster.
+5. Attendance Record.
+6. Employee Daily Shift Detail.
+7. Working Hours Policy.
+8. OT Policy.
+9. OT Record.
+10. COFF Ledger.
+11. Employee Leave Record.
+12. Weekly Off Calendar.
+13. Factory Holiday Calendar.
+14. Custom Calendar Events.
+15. Shift Rotation.
+16. Approval Record.
+17. Monthly Attendance Closing.
+18. Audit Log.
+
+For multiple shifts, maintain one shift-detail record per employee, date and shift.
+
+Example:
+
+| Employee | Date | Shift | Actual hours |
+|---|---|---|---:|
+| S097 | 18-12-2026 | B | 8 |
+| S097 | 18-12-2026 | C | 8 |
+
+Separate OT records:
+
+| Employee | Date | OT shift | OT hours | Reason |
+|---|---|---|---:|---|
+| S097 | 18-12-2026 | C | 2 | Production requirement |
+
+Maintain calendar entries independently from employee attendance and leave records.
+
+Use effective dates for working-hour and OT policies so historical attendance calculations remain reproducible.
+
+Keep calculated values separate from approved records.
+
+---
+
+# 10. DEVELOPMENT AND IMPLEMENTATION REQUIREMENTS
+
+Before modifying the existing application:
+
+1. Inspect the complete existing application.
+2. Understand its current technology stack.
+3. Review the current database schema.
+4. Understand attendance workflows.
+5. Review existing calculations.
+6. Identify reusable components.
+7. Identify existing user permissions.
+8. Identify migration and compatibility requirements.
+
+Do not delete existing features without understanding their purpose.
+
+Do not replace working functionality simply to make the interface look different.
+
+Preserve existing data and implement safe database migrations where necessary.
+
+Separate:
+
+- UI components.
+- Attendance business logic.
+- Working-hour calculation engine.
+- OT calculation engine.
+- COFF calculation engine.
+- Calendar management.
+- Approval workflow.
+- Database operations.
+
+Implement proper validation, error handling, audit history and automated tests.
+
+Do not hardcode:
+
+- Shift timings.
+- Shift durations.
+- Working-hour thresholds.
+- OT eligibility.
+- OT limits.
+- COFF conversion ratios.
+- Weekly offs.
+- Holiday dates.
+- Employee policy assignments.
+
+All these must be configurable through Settings.
+
+Do not invent company policies when the rules are not known. Provide configurable options and clearly document unresolved policy decisions.
+
+Ensure that the calendar panel, sticky columns, date headers, collapsible summaries and grid scrolling work reliably together.
+
+---
+
+# 11. IMPLEMENTATION PRIORITIES
+
+Implement in logical phases.
+
+### Phase 1 – Core experience
+
+- Minimalistic attendance grid.
+- Four shift codes: A/B/C/G.
+- Multiple-shift recording.
+- Partial-hour entries.
+- Frozen employee columns.
+- Sticky date headers.
+- Collapsible right-side totals.
+- Collapsible bottom summary.
+- Dedicated OT icon and OT detail editor.
+- Fixed Day Information panel.
+
+### Phase 2 – Settings and policy engine
+
+- Shift configuration.
+- Working hours.
+- OT settings.
+- COFF settings.
+- Weekly-off calendar.
+- Public and custom holiday calendar.
+- Employee policy assignments.
+- Approval settings.
+
+### Phase 3 – Advanced workforce management
+
+- Shift rotation.
+- Bulk editing.
+- Attendance validations.
+- Employee quick view.
+- Change history.
+- Saved views.
+
+### Phase 4 – Monthly closing and analytics
+
+- Monthly calculation engine.
+- OT approval and reporting.
+- COFF ledger.
+- Attendance closing.
+- Workforce analytics.
+- Payroll-ready exports.
+
+Prioritize reliability and user experience over adding too many features at once.
+
+---
+
+# 12. EXPECTED DELIVERABLES
+
+Deliver:
+
+1. Complete redesigned application UI/UX.
+2. Improved attendance grid.
+3. Shift-based attendance entry.
+4. Multiple-shift and partial-hour recording.
+5. Dedicated icon-based OT entry.
+6. Complete Settings architecture.
+7. Working-hour calculation engine.
+8. Configurable OT engine.
+9. COFF management.
+10. Weekly-off and holiday settings.
+11. Permanently pinned Day Information panel.
+12. Shift rotation management.
+13. Monthly attendance closing.
+14. Advanced workforce analytics.
+15. Updated database structure.
+16. Safe migration strategy.
+17. Validation and approval workflows.
+18. Automated calculation tests.
+19. Implementation documentation.
+
+Do not merely produce static mockups or a list of suggestions when the existing codebase is available. Implement the functionality in the existing application while preserving working business logic.
+
+Before implementation, present a short assessment of the existing architecture and identify any risks. Then proceed with the improvements in phases.
+
+---
+
+# FINAL PRODUCT VISION
+
+Build a modern manufacturing Workforce Attendance Management System in which:
+
+- Daily attendance entry is limited to simple shift codes A, B, C and G.
+- Multiple shifts and actual working hours can be recorded easily.
+- OT is entered independently through a dedicated icon.
+- The OT shift is explicitly selected to eliminate ambiguity.
+- All working-hour and OT rules are configurable in Settings.
+- COFF is calculated according to company policies.
+- Weekly offs, Sundays and custom factory holidays are configured in Settings and automatically displayed in the attendance grid.
+- A permanently pinned vertical Day Information panel keeps holiday reasons visible regardless of grid scrolling.
+- Monthly attendance calculations and closing are organized and reliable.
+- Supervisors can complete attendance tasks quickly without navigating through complicated forms.
+
+**The guiding principle: Keep daily attendance entry simple. Put complexity into a configurable, reliable background calculation and policy engine.**

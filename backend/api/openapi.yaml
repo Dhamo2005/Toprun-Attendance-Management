@@ -1,0 +1,62 @@
+openapi: 3.1.0
+info:
+  title: Production Attendance Management API
+  version: 0.1.0
+  description: OpenAPI specification for the Attendance Management System.
+servers:
+  - url: /api/v1
+paths:
+  /health:
+    get:
+      summary: Service and database health check
+      responses:
+        "200":
+          description: Service healthy
+  /auth/login:
+    post:
+      summary: Password / PIN login (returns TOTP challenge for Admin/HR if untrusted device)
+      responses:
+        "200":
+          description: Authenticated session or MFA challenge
+  /employees:
+    get:
+      summary: List employees scoped by caller role (RLS enforced)
+      responses:
+        "200":
+          description: Employee list
+  /attendance/grid:
+    get:
+      summary: Fetch monthly attendance grid for a category and period
+      parameters:
+        - name: month
+          in: query
+          required: true
+          schema:
+            type: string
+            example: "2026-12"
+        - name: category
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [STAFF, DET, TRAINEE, CL]
+      responses:
+        "200":
+          description: Attendance grid payload
+    patch:
+      summary: Batch upsert attendance cell edits (optimistic autosave)
+      responses:
+        "200":
+          description: Saved edits and refreshed totals
+  /reports/overall:
+    get:
+      summary: Daily category x shift summary from mv_overall and mv_overtime
+      responses:
+        "200":
+          description: Overall attendance matrix
+  /settings:
+    get:
+      summary: Shift codes, holidays, and period lock status
+      responses:
+        "200":
+          description: Settings payload
